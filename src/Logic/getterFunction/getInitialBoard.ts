@@ -1,5 +1,13 @@
 import { PIECES, COLORS, type Board } from '../../helpers'
-
+// { type: PIECES.ROOK, color: COLORS.BLACK },
+// { type: PIECES.KNIGHT, color: COLORS.BLACK },
+// { type: PIECES.BISHOP, color: COLORS.BLACK },
+// { type: PIECES.QUEEN, color: COLORS.BLACK },
+// { type: PIECES.KING, color: COLORS.BLACK },
+// { type: PIECES.BISHOP, color: COLORS.BLACK },
+// { type: PIECES.KNIGHT, color: COLORS.BLACK },
+// { type: PIECES.ROOK, color: COLORS.BLACK },
+//{ type: PIECES.PAWN, color: COLORS.BLACK }
 const BOARDS = [
 	{
 		id: 0,
@@ -54,7 +62,16 @@ const BOARDS = [
 	{
 		id: 1,
 		board: [
-			[null, null, null, null, null, null, null, null],
+			[
+				{ type: PIECES.QUEEN, color: COLORS.BLACK },
+				{ type: PIECES.BISHOP, color: COLORS.BLACK },
+				null,
+				{ type: PIECES.KING, color: COLORS.WHITE },
+				{ type: PIECES.KING, color: COLORS.BLACK },
+				null,
+				null,
+				null,
+			],
 			[null, null, null, null, null, null, null, null],
 			[null, null, null, null, null, null, null, null],
 			[null, null, null, null, null, null, null, null],

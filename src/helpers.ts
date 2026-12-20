@@ -14,7 +14,7 @@ export const COLORS = {
 
 
 export type Board = (Piece | null)[][]
-
+export type Row = (Piece | null)[]
 export type Coord = {
   row: number
   col: number
@@ -26,6 +26,10 @@ export interface Piece {
   type: PieceType
   color: PieceColor
   coord?: Coord
+}
+export interface coordAttacks {
+	color: PieceColor
+	coord: Coord[]
 }
 
 export interface AttackCoordsStore {

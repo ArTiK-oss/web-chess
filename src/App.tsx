@@ -1,20 +1,21 @@
+import './styles/index.scss'
 import { createPiece } from './Logic/createPiece'
 import { canMovePiece } from './Logic/canMovePiece'
 import { isLegalMove } from './Logic/isLegalMove'
-import './styles/index.scss'
 import { PIECES, COLORS, type Coord, type Piece } from './helpers'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { getInitialBoard } from './Logic/getterFunction/getInitialBoard'
-import { getRandomCellCoord } from './Logic/getterFunction/getRandomCellCoord';
-import { getRandomPiece } from './Logic/getterFunction/getRandomPiece';
-
-
+import { getRandomCellCoord } from './Logic/getterFunction/getRandomCellCoord'
+import { getRandomPiece } from './Logic/getterFunction/getRandomPiece'
+import { getAllAttackCoords } from './Logic/getterFunction/getAllAttackCoords'
 
 function App() {
 	const [errorCell, setErrorCell] = useState<null | Coord>(null)
 	const [turn, setTurn] = useState<'white' | 'black'>('white')
 	const [focusPiece, setFocusPiece] = useState<Piece | null>(null)
-	const [initialBoard, setInitialBoard] = useState<(Piece | null)[][]>(getInitialBoard(1))
+	const [initialBoard, setInitialBoard] = useState<(Piece | null)[][]>(
+		getInitialBoard(1),
+	)
 	useEffect(() => {
 		if (!setErrorCell) return
 		const timer = setTimeout(() => {
@@ -22,7 +23,9 @@ function App() {
 		}, 500)
 		return () => clearTimeout(timer)
 	}, [errorCell])
-
+	const attackCoords = useMemo(() => {
+		return getAllAttackCoords(initialBoard)
+	}, [initialBoard])
 	const validityClick = (validityCell: Piece | null, coord: Coord): void => {
 		if (!validityCell) return
 
@@ -83,8 +86,9 @@ function App() {
 		setInitialBoard(boardDraft)
 		setFocusPiece(null)
 	}
-
-
+	const filteredAttackCoords = attackCoords.flatMap(obj =>
+		obj === null ? [] : obj,
+	)
 	return (
 		<>
 			<button
@@ -104,6 +108,26 @@ function App() {
 			<div className='board'>
 				{initialBoard.map((horizontal, horizontalIndx) => {
 					return horizontal.map((cell, cellIndx) => {
+						const isAttackedWhite = filteredAttackCoords.some(
+							({ color, coord }) => {
+								return (
+									color === 'white' &&
+									coord.some(({ row, col }) => {
+										return row === horizontalIndx && col === cellIndx
+									})
+								)
+							},
+						)
+						const isAttackedBlack = filteredAttackCoords.some(
+							({ color, coord }) => {
+								return (
+									color === 'black' &&
+									coord.some(({ row, col }) => {
+										return row === horizontalIndx && col === cellIndx
+									})
+								)
+							},
+						)
 						return (
 							<div
 								onMouseDown={() => {
@@ -141,7 +165,12 @@ function App() {
 									errorCell.col === cellIndx
 										? 'cell--error'
 										: ''
-								}`}
+								} ${filteredAttackCoords && isAttackedWhite ? 'cell--available-white' : ''}   
+									${filteredAttackCoords && isAttackedBlack ? 'cell--available-black' : ''}
+								
+								
+								
+								`}
 							>
 								{cell ? (
 									<img

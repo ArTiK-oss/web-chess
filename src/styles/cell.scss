@@ -12,7 +12,7 @@
 	}
 	cursor: pointer;
 	&__black {
-		background: #003802;
+		background: #00d0ff;
 	}
 	&__white {
 		background: #fff;
@@ -28,14 +28,57 @@
 	}
 
 	// Подсказка возможного хода (точка по центру)
-	&--available::after {
+	&--available-black,
+	&--available-white {
+		position: relative; // Нужно, если будешь позиционировать кружок через absolute
+
+		&::after {
+			content: '';
+			position: absolute; // Чтобы кружок не сдвигал фигуру внутри клетки
+			top: 50%;
+			left: 50%;
+			transform: translate(-50%, -50%);
+			width: 28%;
+			height: 28%;
+			border-radius: 50%;
+			pointer-events: none;
+		}
+	}
+
+	// 1. Общие стили для обеих точек
+	&--available-black::before,
+	&--available-white::after {
 		content: '';
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
 		width: 28%;
 		height: 28%;
-		border-radius: 50%;
-		background-color: rgba(0, 0, 0, 0.25);
+	 	border-radius: 50%;
 		pointer-events: none;
 	}
+
+	// 2. Разводим цвета по разным псевдоэлементам
+	&--available-black::before {
+		background-color: rgba(80, 0, 0, 0.952);
+	}
+
+	&--available-white::after {
+		background-color: rgba(248, 128, 0, 0.952);
+	}
+
+	// 3. Когда на одной клетке ОБА модификатора — раздвигаем кружки в стороны
+	&--available-black#{&}--available-white {
+		&::before {
+			transform: translate(-85%, -50%); // Сдвиг влево
+		}
+
+		&::after {
+			transform: translate(-15%, -50%); // Сдвиг вправо
+		}
+	}
+
 	&--error {
 		background-color: #e53935;
 		animation: cell-shake 0.35s ease-in-out;
